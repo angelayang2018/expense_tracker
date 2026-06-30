@@ -83,6 +83,10 @@ public class ReceiptProcessingService {
     }
 
     public ParsedReceipt processReceipt(MultipartFile file) throws IOException {
+        return processReceipt(file.getBytes(), file.getContentType());
+    }
+
+    public ParsedReceipt processReceipt(byte[] imageBytes, String contentType) throws IOException {
         if (visionApiKey == null || visionApiKey.isBlank()) {
             throw new IllegalStateException(
                 "GOOGLE_VISION_API_KEY is not set. Add it to your environment or IDE run configuration."
@@ -93,15 +97,15 @@ public class ReceiptProcessingService {
                 "GOOGLE_GEMINI_API_KEY is not set. Add it to your environment or IDE run configuration."
             );
         }
-        String ocrText = extractTextWithVision(file);
+        String ocrText = extractTextWithVision(imageBytes);
         if (ocrText == null || ocrText.isBlank()) {
             throw new IOException("No text detected in the receipt image.");
         }
         return formatWithGemini(ocrText);
     }
 
-    private String extractTextWithVision(MultipartFile file) throws IOException {
-        String base64 = Base64.getEncoder().encodeToString(file.getBytes());
+    private String extractTextWithVision(byte[] imageBytes) throws IOException {
+        String base64 = Base64.getEncoder().encodeToString(imageBytes);
 
         Map<String, Object> requestBody = Map.of(
             "requests", List.of(

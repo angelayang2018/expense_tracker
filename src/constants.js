@@ -13,4 +13,5 @@ export const NAV_ITEMS = [
   { id: "upload",    label: "Upload" },
   { id: "receipts",  label: "Receipts" },
   { id: "dashboard", label: "Dashboard" },
+  { id: "account",   label: "Account" },
 ];

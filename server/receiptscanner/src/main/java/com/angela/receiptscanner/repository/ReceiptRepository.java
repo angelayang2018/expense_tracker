@@ -21,8 +21,8 @@ public class ReceiptRepository {
 
     private static final String INSERT_RECEIPT = """
         INSERT INTO receipts (
-            merchant, receipt_date, amount, tax, tip, currency, payment_type, category
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            merchant, receipt_date, amount, tax, tip, currency, payment_type, category, image_key
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING id
         """;
 
@@ -43,6 +43,7 @@ public class ReceiptRepository {
             r.currency,
             r.payment_type,
             r.category,
+            r.image_key,
             li.id AS line_item_id,
             li.description AS line_item_description,
             li.quantity AS line_item_quantity,
@@ -60,7 +61,7 @@ public class ReceiptRepository {
         this.jdbc = jdbc;
     }
 
-    public ReceiptResponse insert(ParsedReceipt parsed, LocalDate receiptDate) {
+    public ReceiptResponse insert(ParsedReceipt parsed, LocalDate receiptDate, String imageKey) {
         Number receiptId = jdbc.queryForObject(
             INSERT_RECEIPT,
             Number.class,
@@ -71,7 +72,8 @@ public class ReceiptRepository {
             parsed.getTip(),
             parsed.getCurrency(),
             parsed.getPaymentType(),
-            "Other"
+            "Other",
+            imageKey
         );
 
         if (parsed.getLineItems() != null) {
@@ -142,6 +144,7 @@ public class ReceiptRepository {
             .currency(rs.getString("currency"))
             .paymentType(rs.getString("payment_type"))
             .category(rs.getString("category"))
+            .imageKey(rs.getString("image_key"))
             .lineItems(new ArrayList<>())
             .build();
     }

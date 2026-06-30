@@ -1,13 +1,14 @@
 import { NAV_ITEMS } from "../constants";
-import { UploadIcon, ListIcon, ChartIcon, ReceiptLogoIcon } from "./icons";
+import { UploadIcon, ListIcon, ChartIcon, UserIcon, ReceiptLogoIcon } from "./icons";
 
 const NAV_ICONS = {
   upload:    UploadIcon,
   receipts:  ListIcon,
   dashboard: ChartIcon,
+  account:   UserIcon,
 };
 
-export default function Sidebar({ activeTab, onTabChange, receiptCount, totalSpend }) {
+export default function Sidebar({ activeTab, onTabChange, receiptCount, totalSpend, userName }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
@@ -34,6 +35,12 @@ export default function Sidebar({ activeTab, onTabChange, receiptCount, totalSpe
       </nav>
 
       <div className="sidebar-footer">
+        {userName && (
+          <div className="sidebar-user">
+            <span className="sidebar-user-label">Signed in as</span>
+            <span className="sidebar-user-name">{userName}</span>
+          </div>
+        )}
         <div className="footer-stat">
           <span className="footer-label">Total receipts</span>
           <span className="footer-value">{receiptCount}</span>

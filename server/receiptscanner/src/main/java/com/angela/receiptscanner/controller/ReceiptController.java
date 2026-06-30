@@ -2,6 +2,7 @@ package com.angela.receiptscanner.controller;
 
 import com.angela.receiptscanner.dto.ReceiptResponse;
 import com.angela.receiptscanner.service.ReceiptProcessingService;
+import com.angela.receiptscanner.service.R2StorageService;
 import com.angela.receiptscanner.service.ReceiptStorageService;
 import com.angela.receiptscanner.service.ReceiptStorageService.ReceiptNotFoundException;
 import org.springframework.http.MediaType;
@@ -18,13 +19,16 @@ public class ReceiptController {
 
     private final ReceiptProcessingService receiptProcessingService;
     private final ReceiptStorageService receiptStorageService;
+    private final R2StorageService r2StorageService;
 
     public ReceiptController(
         ReceiptProcessingService receiptProcessingService,
-        ReceiptStorageService receiptStorageService
+        ReceiptStorageService receiptStorageService,
+        R2StorageService r2StorageService
     ) {
         this.receiptProcessingService = receiptProcessingService;
         this.receiptStorageService = receiptStorageService;
+        this.r2StorageService = r2StorageService;
     }
 
     @GetMapping("/receipts")
@@ -57,14 +61,33 @@ public class ReceiptController {
         }
 
         try {
-            var parsed = receiptProcessingService.processReceipt(file);
-            ReceiptResponse saved = receiptStorageService.save(parsed);
+            byte[] imageBytes = file.getBytes();
+            var parsed = receiptProcessingService.processReceipt(imageBytes, contentType);
+            String imageKey = r2StorageService.uploadReceiptImage(
+                imageBytes,
+                contentType,
+                file.getOriginalFilename()
+            );
+            ReceiptResponse saved = receiptStorageService.save(parsed, imageKey);
             return ResponseEntity.ok(saved);
         } catch (Exception e) {
             return ResponseEntity
                 .internalServerError()
-                .body(Map.of("error", e.getMessage()));
+                .body(Map.of("error", formatError(e)));
         }
+    }
+
+    private static String formatError(Exception e) {
+        StringBuilder message = new StringBuilder();
+        Throwable current = e;
+        while (current != null) {
+            if (!message.isEmpty()) {
+                message.append(" | ");
+            }
+            message.append(current.getMessage() != null ? current.getMessage() : current.getClass().getSimpleName());
+            current = current.getCause();
+        }
+        return message.toString();
     }
 
     @ExceptionHandler(ReceiptNotFoundException.class)

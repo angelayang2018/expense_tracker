@@ -117,6 +117,10 @@ function ReceiptLineItems({ receipt }) {
           </tbody>
         </table>
       )}
+
+      {receipt.image && (
+        <img src={receipt.image} alt="Receipt" className="detail-image" />
+      )}
     </div>
   );
 }

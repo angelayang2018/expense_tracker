@@ -1,5 +1,6 @@
 package com.angela.receiptscanner.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
 import lombok.Data;
 
@@ -19,6 +20,10 @@ public class ReceiptResponse {
     private String currency;
     private String paymentType;
     private String category;
+    private String imageUrl;
+
+    @JsonIgnore
+    private String imageKey;
 
     @Builder.Default
     private int items = 0;

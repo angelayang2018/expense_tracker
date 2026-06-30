@@ -1,7 +1,24 @@
 import { API_BASE_URL } from "../constants";
 
 async function parseJsonResponse(response) {
-  const data = await response.json();
+  const text = await response.text();
+  if (!text) {
+    throw new Error(
+      response.ok
+        ? "Server returned an empty response."
+        : `Server error (${response.status}). Is the backend running on port 3001?`
+    );
+  }
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(
+      `Server returned invalid JSON (${response.status}). Check backend logs.`
+    );
+  }
+
   if (!response.ok) {
     throw new Error(data.error || "Request failed.");
   }
@@ -21,6 +38,7 @@ export function normalizeReceipt(receipt) {
     currency: receipt.currency,
     paymentType: receipt.paymentType,
     lineItems: receipt.lineItems ?? [],
+    image: receipt.imageUrl ?? null,
   };
 }
 
